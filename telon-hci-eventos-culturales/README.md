@@ -14,7 +14,10 @@ Prototipo de interfaz web y móvil para consultar, filtrar, guardar y reservar e
 
 ## Memoria del trabajo
 
-- [Telon_Trabajo_Academico.pdf](Telon_Trabajo_Academico.pdf): objetivos, usabilidad y accesibilidad (WCAG 2.1), pantallas, justificación del diseño, proceso y autoevaluación.
+- **Memoria en línea (se lee en el navegador):** <https://ferteleco.github.io/HCI---Trabajos-/telon-hci-eventos-culturales/memoria.html>
+- **Memoria en PDF:** [Telon_Trabajo_Academico.pdf](Telon_Trabajo_Academico.pdf). Si el visor de GitHub no la muestra, pulsa el icono de descarga (la flecha hacia abajo) y ábrela en tu equipo.
+
+Contenido: objetivos, usabilidad y accesibilidad (WCAG 2.1), evaluación heurística de Nielsen, diseño responsivo, casos de uso, pantallas, justificación del diseño, proceso y autoevaluación.
 
 ## Qué incluye
 
