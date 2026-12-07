@@ -1,0 +1,56 @@
+<!DOCTYPE html><meta charset="utf-8">
+<iframe id="f" style="border:0;position:absolute;left:0;top:0"></iframe><pre id="out">esperando</pre>
+<script>
+var VISTAS = [['Inicio', '/'], ['Filtros', '/filtros'], ['Detalle', '/evento/7'], ['Mi lista', '/lista']];
+var TAMANOS = [[320, 568, '320 (reflujo)'], [390, 844, '390'], [568, 320, '568x320 horizontal'], [768, 1024, '768'], [1024, 768, '1024'], [1440, 900, '1440']];
+var res = [], f = document.getElementById('f');
+function w(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+function cargar(url) { return new Promise(function (ok) { f.onload = function () { ok(); }; f.src = url; }); }
+function medir(win) {
+  var d = win.document, W = win.innerWidth, out = { sw: d.documentElement.scrollWidth, W: W };
+  out.desborda = d.documentElement.scrollWidth > W + 1;
+  var fuera = [];
+  d.querySelectorAll('body *').forEach(function (e) {
+    var cs = win.getComputedStyle(e); if (cs.display === 'none' || cs.position === 'fixed') return;
+    var r = e.getBoundingClientRect(); if (!r.width || !r.height) return;
+    if (e.closest('.chips')) return;
+    if (e.closest('.oculto-visual,.skip,dialog:not([open])')) return;
+    if (r.right > W + 1) fuera.push((e.tagName + '.' + (e.className || '')).slice(0, 40));
+  });
+  out.fuera = Array.from(new Set(fuera)).slice(0, 6);
+  var peq = [], total = 0;
+  d.querySelectorAll('a[href],button,input:not([type=hidden]),select,textarea').forEach(function (e) {
+    var cs = win.getComputedStyle(e); if (cs.display === 'none' || cs.visibility === 'hidden') return;
+    if (e.closest('.oculto-visual,.skip,dialog:not([open])')) return;
+    var r = e.getBoundingClientRect(); if (!r.width || !r.height) return; total++;
+    var esTitulo = e.matches('.tarjeta h3 a,.destacado-cartel h3 a,.fila h3 a'); // zona activa = todo el cartel / fila (::after)
+    var lab = (e.type === 'checkbox' || e.type === 'radio') ? (e.closest('label') || {}).getBoundingClientRect : null;
+    var area = lab ? e.closest('label').getBoundingClientRect() : r;               // casillas: cuenta toda la fila-etiqueta
+    if (!esTitulo && (area.width < 44 || area.height < 44)) peq.push({ t: (e.textContent || e.getAttribute('aria-label') || e.name || e.tagName).trim().slice(0, 28), w: Math.round(area.width), h: Math.round(area.height) });
+  });
+  out.targets = total; out.pequenos = peq.slice(0, 8); out.nPeq = peq.length;
+  var min = 99, quien = '';
+  d.querySelectorAll('body *').forEach(function (e) {
+    var tiene = Array.from(e.childNodes).some(function (n) { return n.nodeType === 3 && n.textContent.trim(); }); if (!tiene) return;
+    var cs = win.getComputedStyle(e); if (cs.display === 'none' || cs.visibility === 'hidden') return; if (e.closest('.oculto-visual')) return;
+    var r = e.getBoundingClientRect(); if (!r.width || !r.height) return;
+    var fs = parseFloat(cs.fontSize); if (fs < min) { min = fs; quien = e.tagName + '.' + (e.className || ''); }
+  });
+  out.minFont = Math.round(min * 10) / 10; out.minFontEn = quien.slice(0, 30);
+  out.h1 = d.querySelectorAll('h1').length; out.viewport = !!d.querySelector('meta[name=viewport]');
+  out.imgs = d.images.length; out.imgsRotas = Array.from(d.images).filter(function (i) { return i.complete && !i.naturalWidth; }).length;
+  return out;
+}
+(async function () {
+  try {
+    for (var t = 0; t < TAMANOS.length; t++) {
+      f.style.width = TAMANOS[t][0] + 'px'; f.style.height = TAMANOS[t][1] + 'px';
+      for (var v = 0; v < VISTAS.length; v++) {
+        await cargar('../index.html?a=' + Date.now() + '#' + VISTAS[v][1]); await w(350);
+        var m = medir(f.contentWindow); m.ancho = TAMANOS[t][2]; m.vista = VISTAS[v][0]; res.push(m);
+      }
+    }
+  } catch (e) { res.push({ error: String(e) }); }
+  document.getElementById('out').textContent = 'AUDITORIA' + JSON.stringify(res) + 'FIN';
+})();
+</script>

@@ -1,0 +1,126 @@
+<!DOCTYPE html><meta charset="utf-8">
+<iframe id="f" width="390" height="844" style="border:0"></iframe><pre id="out">esperando</pre>
+<script>
+var f = document.getElementById('f'), res = [], W, D, clics;
+function w(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+function cargar(hash) { return new Promise(function (ok) { f.onload = function () { W = f.contentWindow; D = W.document; ok(); }; f.src = '../index.html?c=' + Date.now() + '#' + hash; }); }
+function q(s) { return D.querySelector(s); }
+function qa(s) { return Array.from(D.querySelectorAll(s)); }
+async function clic(el, desc, log) { if (!el) throw new Error('No existe: ' + desc); el.click(); clics++; log.push('Clic: ' + desc); await w(250); }
+function esperaQue(c, msg) { if (!c) throw new Error(msg); }
+async function caso(id, nombre, fn) {
+  var log = [], r = { id: id, nombre: nombre }; clics = 0;
+  try { r.nota = await fn(log); r.ok = true; } catch (e) { r.ok = false; r.nota = String(e.message || e); }
+  r.clics = clics; r.pasos = log; res.push(r);
+}
+(async function () {
+  await cargar('/'); W.localStorage.clear();
+
+  await caso('CU1', 'Encontrar planes gratuitos de los próximos 7 días', async function (log) {
+    await cargar('/');
+    await clic(q('.nav a[data-nav=filtros]'), 'Buscar (barra inferior)', log);
+    await clic(q('input[name=fecha][value=semana]'), 'Próximos 7 días', log);
+    await clic(q('input[name=gratis]'), 'Solo eventos gratuitos', log);
+    var texto = q('#ver-res').textContent; await clic(q('#ver-res'), texto, log); await w(300);
+    var tarjetas = qa('.rejilla .tarjeta'); var todasGratis = tarjetas.every(function (t) { return /Gratis/.test(t.querySelector('.precio').textContent); });
+    esperaQue(tarjetas.length > 0 && todasGratis, 'Resultados no válidos');
+    return tarjetas.length + ' eventos, todos gratuitos';
+  });
+
+  await caso('CU2', 'Guardar un evento para decidir más tarde', async function (log) {
+    await cargar('/');
+    var btn = q('.rejilla .guardar-icono[aria-pressed=false]'); var titulo = btn.getAttribute('aria-label');
+    await clic(btn, 'Marcador de guardar del primer cartel libre', log);
+    esperaQue(btn.getAttribute('aria-pressed') === 'true', 'El marcador no cambió de estado');
+    esperaQue(/Guardado/.test(q('#aviso').textContent), 'No hubo aviso de confirmación');
+    await clic(q('.nav a[data-nav=lista]'), 'Mi lista', log); await w(300);
+    var enLista = qa('.fila h3 a').map(function (a) { return a.textContent; }).join('|');
+    var nombre = titulo.replace(/^Guardar «|» en mi lista$/g, '');
+    esperaQue(enLista.indexOf(nombre) !== -1, 'El evento no aparece en Mi lista');
+    return 'Aviso: «' + q('#aviso').textContent + '»';
+  });
+
+  await caso('CU3', 'Reservar entradas con viaje en Metro', async function (log) {
+    await cargar('/'); W.localStorage.clear(); await cargar('/');
+    await clic(qa('.rejilla .tarjeta h3 a')[7], 'Título de un cartel (Vivaldi o el 8.º)', log); await w(300);
+    var evId = location.hash; var tituloEv = q('h1').textContent;
+    await clic(q('[data-accion=reservar]'), 'Reservar entradas', log); await w(300);
+    esperaQue(q('#dlg').open, 'No se abrió el diálogo');
+    esperaQue(!q('#metro').checked, 'La casilla de Metro debería empezar desmarcada');
+    await clic(q('#metro'), 'Añadir viaje en Metro', log);
+    var total = q('#total').textContent, desglose = q('#desglose').textContent;
+    q('#dlg form').requestSubmit(); clics++; log.push('Clic: Confirmar reserva'); await w(400);
+    var reservas = JSON.parse(W.localStorage.getItem('telon.reservas') || '[]');
+    var r = reservas.filter(function (x) { return x.metro; }).pop();
+    esperaQue(r && r.n === 2, 'La reserva con Metro no se guardó');
+    esperaQue(/Reserva confirmada|Inscripción confirmada/.test(q('#acciones').textContent), 'Sin confirmación en pantalla');
+    return 'Total ' + total + ' · ' + desglose + ' · ' + tituloEv;
+  });
+
+  await caso('CU4', 'Mostrar el billete QR de Metro', async function (log) {
+    var qrBtn = q('[data-accion=qr]'); if (!qrBtn) { await cargar('/lista'); qrBtn = q('[data-accion=qr]'); }
+    await clic(qrBtn, 'Ver billete QR de Metro', log); await w(900);
+    var svg = q('.qr-caja svg'); esperaQue(svg, 'No se generó el QR');
+    var codigo = q('.codigo').textContent; esperaQue(/^MT-\d{5}$/.test(codigo), 'Código de respaldo no válido');
+    esperaQue(/no válido en el Metro real/.test(q('#dlg').textContent), 'Falta el aviso de prototipo');
+    esperaQue((q('.qr-caja').getAttribute('aria-label') || '').indexOf(codigo) !== -1, 'El QR no tiene descripción accesible con el código');
+    return 'QR generado (' + svg.querySelectorAll('path').length + ' trazados), código ' + codigo + ', aviso de prototipo presente';
+  });
+
+  await caso('CU5', 'Cancelar una reserva con confirmación', async function (log) {
+    await cargar('/lista');
+    var antes = qa('[data-accion=cancelar]').length;
+    await clic(q('[data-accion=cancelar]'), 'Cancelar reserva', log); await w(300);
+    esperaQue(q('#dlg').open && /¿Cancelar la reserva\?/.test(q('#dlg').textContent), 'No pidió confirmación');
+    esperaQue(D.activeElement && /No, mantener/.test(D.activeElement.textContent), 'La opción segura no tiene el foco');
+    await clic(q('[data-r=no]'), 'No, mantener', log); await w(250);
+    esperaQue(qa('[data-accion=cancelar]').length === antes, 'Se canceló al elegir "No"');
+    await clic(q('[data-accion=cancelar]'), 'Cancelar reserva (otra vez)', log); await w(300);
+    await clic(q('[data-r=si]'), 'Sí, cancelar', log); await w(300);
+    esperaQue(qa('[data-accion=cancelar]').length === antes - 1, 'No se canceló al elegir "Sí"');
+    esperaQue(/cancelada/.test(q('#aviso').textContent), 'Sin aviso');
+    return 'Pide confirmación, «No» conserva y «Sí» cancela (foco al encabezado: ' + (D.activeElement.id || 'sin id') + ')';
+  });
+
+  await caso('CU6', 'Buscar por texto sin acentos', async function (log) {
+    await cargar('/');
+    var inp = q('#q'); inp.value = 'poesia'; inp.dispatchEvent(new W.Event('input', { bubbles: true })); clics++; log.push('Escritura: «poesia» (sin tilde)'); await w(300);
+    var t = qa('.rejilla .tarjeta h3'); esperaQue(t.length === 1 && /Poesía/.test(t[0].textContent), 'No encontró «Poesía en el parque»');
+    inp.value = 'zzzz'; inp.dispatchEvent(new W.Event('input', { bubbles: true })); await w(300);
+    esperaQue(/No hay eventos/.test(q('#lista').textContent) && q('#lista [data-accion=borrar]'), 'Sin estado vacío útil');
+    return 'Encuentra con y sin tilde; sin resultados explica y ofrece «Borrar filtros»';
+  });
+
+  await caso('CU7', 'Comprobaciones de accesibilidad de estructura', async function (log) {
+    await cargar('/');
+    var sinNombre = qa('a[href],button,input:not([type=hidden]),select').filter(function (e) {
+      var n = (e.getAttribute('aria-label') || e.textContent || '').trim(); var lab = e.id && D.querySelector('label[for="' + e.id + '"]'); var dentro = e.closest('label');
+      return !(n || lab || dentro || e.getAttribute('aria-labelledby'));
+    }).length;
+    esperaQue(sinNombre === 0, sinNombre + ' controles sin nombre accesible');
+    var inicial = D.querySelector('a.skip'); esperaQue(inicial && inicial.getAttribute('href') === '#contenido', 'Falta el enlace de salto');
+    esperaQue(D.documentElement.lang === 'es', 'Falta lang');
+    esperaQue(qa('h1').length === 1, 'Debe haber un único h1');
+    esperaQue(q('[role=status]'), 'Sin región de estado');
+    esperaQue(q('.nav a[aria-current=page]'), 'Sin aria-current');
+    esperaQue(q('.chip[aria-pressed]'), 'Botones de categoría sin aria-pressed');
+    esperaQue(q('img[alt=""]'), 'Imágenes decorativas sin alt vacío');
+    return '0 controles sin nombre, enlace de salto, lang=es, un h1, aria-current, aria-pressed, role=status';
+  });
+
+  await caso('CU8', 'Avisar de un rango de fechas incoherente', async function (log) {
+    await cargar('/filtros');
+    await clic(q('input[name=fecha][value=rango]'), 'Elegir fechas', log);
+    var d1 = q('#f-desde'), d2 = q('#f-hasta');
+    d1.value = '2026-12-20'; d1.dispatchEvent(new W.Event('input', { bubbles: true }));
+    d2.value = '2026-12-10'; d2.dispatchEvent(new W.Event('input', { bubbles: true })); clics++; log.push('Escritura: Desde 20/12 y Hasta 10/12'); await w(300);
+    var er = q('#err-rango'); esperaQue(er && !er.hidden && /no puede ser anterior/.test(er.textContent), 'No avisó del rango incoherente');
+    esperaQue(q('#f-hasta').getAttribute('aria-invalid') === 'true', 'Campo sin aria-invalid');
+    d2.value = '2026-12-30'; d2.dispatchEvent(new W.Event('input', { bubbles: true })); await w(300);
+    esperaQue(q('#err-rango').hidden, 'El aviso no desaparece al corregir');
+    return 'Avisa (role=alert, aria-invalid) y se oculta al corregir';
+  });
+
+  document.getElementById('out').textContent = 'CASOS' + JSON.stringify(res) + 'FIN';
+})();
+</script>

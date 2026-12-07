@@ -1,0 +1,91 @@
+[
+ {
+  "id": "CU1",
+  "nombre": "Encontrar planes gratuitos de los próximos 7 días",
+  "nota": "2 eventos, todos gratuitos",
+  "ok": true,
+  "clics": 4,
+  "pasos": [
+   "Clic: Buscar (barra inferior)",
+   "Clic: Próximos 7 días",
+   "Clic: Solo eventos gratuitos",
+   "Clic: Ver 2 eventos"
+  ]
+ },
+ {
+  "id": "CU2",
+  "nombre": "Guardar un evento para decidir más tarde",
+  "nota": "Aviso: «Guardado en tu lista: Noches de jazz en la azotea»",
+  "ok": true,
+  "clics": 2,
+  "pasos": [
+   "Clic: Marcador de guardar del primer cartel libre",
+   "Clic: Mi lista"
+  ]
+ },
+ {
+  "id": "CU3",
+  "nombre": "Reservar entradas con viaje en Metro",
+  "nota": "Total 27 € · 2 entradas: 24 € + 2 viajes de Metro: 3 € · Microteatro: cinco obras en una noche",
+  "ok": true,
+  "clics": 4,
+  "pasos": [
+   "Clic: Título de un cartel (Vivaldi o el 8.º)",
+   "Clic: Reservar entradas",
+   "Clic: Añadir viaje en Metro",
+   "Clic: Confirmar reserva"
+  ]
+ },
+ {
+  "id": "CU4",
+  "nombre": "Mostrar el billete QR de Metro",
+  "nota": "QR generado (1 trazados), código MT-72810, aviso de prototipo presente",
+  "ok": true,
+  "clics": 1,
+  "pasos": [
+   "Clic: Ver billete QR de Metro"
+  ]
+ },
+ {
+  "id": "CU5",
+  "nombre": "Cancelar una reserva con confirmación",
+  "nota": "Pide confirmación, «No» conserva y «Sí» cancela (foco al encabezado: h-res-l)",
+  "ok": true,
+  "clics": 4,
+  "pasos": [
+   "Clic: Cancelar reserva",
+   "Clic: No, mantener",
+   "Clic: Cancelar reserva (otra vez)",
+   "Clic: Sí, cancelar"
+  ]
+ },
+ {
+  "id": "CU6",
+  "nombre": "Buscar por texto sin acentos",
+  "nota": "Encuentra con y sin tilde; sin resultados explica y ofrece «Borrar filtros»",
+  "ok": true,
+  "clics": 1,
+  "pasos": [
+   "Escritura: «poesia» (sin tilde)"
+  ]
+ },
+ {
+  "id": "CU7",
+  "nombre": "Comprobaciones de accesibilidad de estructura",
+  "nota": "0 controles sin nombre, enlace de salto, lang=es, un h1, aria-current, aria-pressed, role=status",
+  "ok": true,
+  "clics": 0,
+  "pasos": []
+ },
+ {
+  "id": "CU8",
+  "nombre": "Avisar de un rango de fechas incoherente",
+  "nota": "Avisa (role=alert, aria-invalid) y se oculta al corregir",
+  "ok": true,
+  "clics": 2,
+  "pasos": [
+   "Clic: Elegir fechas",
+   "Escritura: Desde 20/12 y Hasta 10/12"
+  ]
+ }
+]
