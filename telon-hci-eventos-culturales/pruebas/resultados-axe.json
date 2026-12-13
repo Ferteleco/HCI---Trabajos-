@@ -1,0 +1,99 @@
+[
+ {
+  "nombre": "Inicio (móvil)",
+  "ancho": 390,
+  "violaciones": [],
+  "incompletas": [
+   {
+    "id": "color-contrast",
+    "n": 3
+   }
+  ],
+  "pasadas": 47
+ },
+ {
+  "nombre": "Inicio (escritorio)",
+  "ancho": 1280,
+  "violaciones": [],
+  "incompletas": [
+   {
+    "id": "color-contrast",
+    "n": 3
+   }
+  ],
+  "pasadas": 48
+ },
+ {
+  "nombre": "Filtros (móvil)",
+  "ancho": 390,
+  "violaciones": [],
+  "incompletas": [],
+  "pasadas": 41
+ },
+ {
+  "nombre": "Detalle (móvil)",
+  "ancho": 390,
+  "violaciones": [],
+  "incompletas": [
+   {
+    "id": "color-contrast",
+    "n": 6
+   }
+  ],
+  "pasadas": 38
+ },
+ {
+  "nombre": "Detalle (escritorio)",
+  "ancho": 1280,
+  "violaciones": [],
+  "incompletas": [
+   {
+    "id": "color-contrast",
+    "n": 6
+   }
+  ],
+  "pasadas": 38
+ },
+ {
+  "nombre": "Mi lista (móvil)",
+  "ancho": 390,
+  "violaciones": [],
+  "incompletas": [],
+  "pasadas": 38
+ },
+ {
+  "nombre": "Mi lista (escritorio)",
+  "ancho": 1280,
+  "violaciones": [],
+  "incompletas": [],
+  "pasadas": 38
+ },
+ {
+  "nombre": "Diálogo de reserva",
+  "ancho": 390,
+  "violaciones": [],
+  "incompletas": [],
+  "pasadas": 15
+ },
+ {
+  "nombre": "Billete QR sin activar (deslizador)",
+  "ancho": 390,
+  "violaciones": [],
+  "incompletas": [],
+  "pasadas": 19
+ },
+ {
+  "nombre": "Billete QR activado",
+  "ancho": 390,
+  "violaciones": [],
+  "incompletas": [],
+  "pasadas": 18
+ },
+ {
+  "nombre": "Confirmar cancelación",
+  "ancho": 390,
+  "violaciones": [],
+  "incompletas": [],
+  "pasadas": 11
+ }
+]

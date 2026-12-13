@@ -1,0 +1,40 @@
+[
+ {
+  "herramienta": "Lighthouse 13.7.0",
+  "modo": "móvil (red 4G simulada)",
+  "url_medida": "copia local (http://127.0.0.1)",
+  "puntuaciones": {
+   "performance": 98,
+   "accessibility": 100,
+   "best-practices": 100,
+   "seo": 100
+  },
+  "metricas": {
+   "FCP": "1.2 s",
+   "LCP": "2.4 s",
+   "TBT": "0 ms",
+   "CLS": "0.028",
+   "SpeedIndex": "1.2 s",
+   "Peso": "Total size was 625 KiB"
+  }
+ },
+ {
+  "herramienta": "Lighthouse 13.7.0",
+  "modo": "escritorio",
+  "url_medida": "copia local (http://127.0.0.1)",
+  "puntuaciones": {
+   "performance": 100,
+   "accessibility": 100,
+   "best-practices": 100,
+   "seo": 100
+  },
+  "metricas": {
+   "FCP": "0.3 s",
+   "LCP": "0.5 s",
+   "TBT": "0 ms",
+   "CLS": "0",
+   "SpeedIndex": "0.3 s",
+   "Peso": "Total size was 1,078 KiB"
+  }
+ }
+]

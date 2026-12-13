@@ -38,12 +38,14 @@
  },
  {
   "id": "CU4",
-  "nombre": "Mostrar el billete QR de Metro",
-  "nota": "QR generado (1 trazados), código MT-72810, aviso de prototipo presente",
+  "nombre": "Activar y mostrar el billete QR de Metro",
+  "nota": "Oculto hasta activar; un deslizamiento parcial no activa; al completarlo, QR generado (1 trazados), código MT-72810, aviso de prototipo presente",
   "ok": true,
-  "clics": 1,
+  "clics": 3,
   "pasos": [
-   "Clic: Ver billete QR de Metro"
+   "Clic: Ver billete QR de Metro",
+   "Tecla: flecha derecha (deslizar un 25 %)",
+   "Tecla: Fin (deslizar hasta el final)"
   ]
  },
  {
