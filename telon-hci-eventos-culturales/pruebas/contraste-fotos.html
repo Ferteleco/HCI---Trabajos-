@@ -1,0 +1,65 @@
+<!DOCTYPE html><meta charset="utf-8">
+<iframe id="f" style="border:0;position:absolute;left:0;top:0"></iframe><pre id="out">esperando</pre>
+<script>
+var f = document.getElementById('f'), res = [];
+function w(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+function cargar(hash) { return new Promise(function (ok) { f.onload = function () { ok(); }; f.src = '../index.html?x=' + Date.now() + '#' + hash; }); }
+function img(src) { return new Promise(function (ok, ko) { var i = new Image(); i.onload = function () { ok(i); }; i.onerror = ko; i.src = src; }); }
+function lum(r, g, b) { function c(v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); } return 0.2126 * c(r) + 0.7152 * c(g) + 0.0722 * c(b); }
+function cr(l1, l2) { var a = Math.max(l1, l2), b = Math.min(l1, l2); return (a + 0.05) / (b + 0.05); }
+function rgb(s) { var m = s.match(/[\d.]+/g).map(Number); return m; }
+// Dibuja la foto como background-size: cover y encima el velo (gradiente) y devuelve el contexto
+function fondo(imagen, W, H, velo) {
+  var c = document.createElement('canvas'); c.width = Math.round(W); c.height = Math.round(H); var x = c.getContext('2d', { willReadFrequently: true });
+  var s = Math.max(W / imagen.naturalWidth, H / imagen.naturalHeight), dw = imagen.naturalWidth * s, dh = imagen.naturalHeight * s;
+  x.drawImage(imagen, (W - dw) / 2, (H - dh) / 2, dw, dh);
+  if (velo) { var g = x.createLinearGradient(0, 0, 0, H); velo.forEach(function (p) { g.addColorStop(p[0], p[1]); }); x.fillStyle = g; x.fillRect(0, 0, W, H); }
+  return x;
+}
+function medir(x, rect, rel, colorTexto, umbral) {
+  var X = Math.max(0, Math.floor(rect.left - rel.left)), Y = Math.max(0, Math.floor(rect.top - rel.top)), Wd = Math.max(1, Math.floor(rect.width)), Hd = Math.max(1, Math.floor(rect.height));
+  var d = x.getImageData(X, Y, Math.min(Wd, x.canvas.width - X), Math.min(Hd, x.canvas.height - Y)).data, lt = lum(colorTexto[0], colorTexto[1], colorTexto[2]), v = [], malos = 0;
+  for (var i = 0; i < d.length; i += 4) { var k = cr(lt, lum(d[i], d[i + 1], d[i + 2])); v.push(k); if (k < umbral) malos++; }
+  v.sort(function (a, b) { return a - b; });
+  return { min: +v[0].toFixed(2), p5: +v[Math.floor(v.length * 0.05)].toFixed(2), mediana: +v[Math.floor(v.length / 2)].toFixed(2), pctBajo: +(100 * malos / v.length).toFixed(1), umbral: umbral, px: v.length };
+}
+function umbralTexto(el, W) { var cs = W.getComputedStyle(el), fs = parseFloat(cs.fontSize), fw = parseInt(cs.fontWeight, 10); return (fs >= 24 || (fs >= 18.66 && fw >= 700)) ? 3 : 4.5; }
+async function cabecera(sel, textos, veloPartes, etiqueta, tam, hash, idImg) {
+  f.style.width = tam[0] + 'px'; f.style.height = tam[1] + 'px'; await cargar(hash); await w(500);
+  var W = f.contentWindow, D = W.document, cab = D.querySelector(sel); if (!cab) { res.push({ etiqueta: etiqueta, error: 'sin ' + sel }); return; }
+  var rc = cab.getBoundingClientRect(), url = (cab.getAttribute('style').match(/url\('([^']+)'\)/) || [])[1];
+  var im = await img(url), x = fondo(im, rc.width, rc.height, veloPartes);
+  textos.forEach(function (t) {
+    var el = cab.querySelector(t); if (!el) return; var r = el.getBoundingClientRect(); var col = rgb(W.getComputedStyle(el).color);
+    var m = medir(x, r, rc, col, umbralTexto(el, W)); m.elemento = t; m.etiqueta = etiqueta; m.ancho = tam[0]; m.foto = url; m.texto = el.textContent.trim().slice(0, 30); res.push(m);
+  });
+}
+(async function () {
+  var M = [390, 844], D = [1280, 800];
+  try {
+    var veloDest = [[0, 'rgba(12,15,14,.10)'], [1, 'rgba(12,15,14,.74)']];
+    var veloDet = [[0, 'rgba(12,15,14,.64)'], [0.92, 'rgba(12,15,14,.86)'], [1, 'rgba(12,15,14,.86)']];
+    await cabecera('.destacado-cartel', ['.cuando', 'h3', '.lugar'], veloDest, 'Destacado', M, '/');
+    await cabecera('.destacado-cartel', ['.cuando', 'h3', '.lugar'], veloDest, 'Destacado', D, '/');
+    for (var n = 1; n <= 12; n++) {
+      await cabecera('.detalle-cab', ['.volver', '.cat', 'h1', '.cuando'], veloDet, 'Detalle ' + n, M, '/evento/' + n);
+    }
+    await cabecera('.detalle-cab', ['.volver', '.cat', 'h1', '.cuando'], veloDet, 'Detalle 7', D, '/evento/7');
+    // Marcador de guardar sobre la foto de cada cartel (componente gráfico: mínimo 3:1)
+    f.style.width = '390px'; f.style.height = '844px'; await cargar('/'); await w(600);
+    var W2 = f.contentWindow, D2 = W2.document, tarjetas = Array.from(D2.querySelectorAll('.tarjeta'));
+    for (var i = 0; i < tarjetas.length; i++) {
+      var t = tarjetas[i], foto = t.querySelector('.foto'), btn = t.querySelector('.guardar-icono'); if (!foto || !btn) continue;
+      var rf = foto.getBoundingClientRect(), rb = btn.getBoundingClientRect(), im2 = await img(foto.querySelector('img').getAttribute('src'));
+      var x2 = fondo(im2, rf.width, rf.height, null);
+      // gradiente de fundido al color de la categoría (to top, var(--p) -> transparente al 55 %)
+      var col = rgb(W2.getComputedStyle(t).backgroundColor), g = x2.createLinearGradient(0, rf.height, 0, 0);
+      g.addColorStop(0, 'rgba(' + col[0] + ',' + col[1] + ',' + col[2] + ',1)'); g.addColorStop(0.55, 'rgba(' + col[0] + ',' + col[1] + ',' + col[2] + ',0)'); x2.fillStyle = g; x2.fillRect(0, 0, rf.width, rf.height);
+      // fondo del botón: rgba(12,15,14,.55)
+      x2.fillStyle = 'rgba(12,15,14,.55)'; x2.fillRect(rb.left - rf.left, rb.top - rf.top, rb.width, rb.height);
+      var m2 = medir(x2, { left: rb.left + 14, top: rb.top + 14, width: rb.width - 28, height: rb.height - 28 }, rf, [255, 255, 255], 3); m2.elemento = 'marcador de guardar'; m2.etiqueta = 'Cartel ' + (i + 1); m2.ancho = 390; res.push(m2);
+    }
+  } catch (e) { res.push({ error: String(e && e.message || e) }); }
+  document.getElementById('out').textContent = 'CONTRASTE' + JSON.stringify(res) + 'FIN';
+})();
+</script>

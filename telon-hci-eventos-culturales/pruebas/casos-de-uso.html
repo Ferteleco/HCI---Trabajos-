@@ -57,14 +57,23 @@ async function caso(id, nombre, fn) {
     return 'Total ' + total + ' · ' + desglose + ' · ' + tituloEv;
   });
 
-  await caso('CU4', 'Mostrar el billete QR de Metro', async function (log) {
+  await caso('CU4', 'Activar y mostrar el billete QR de Metro', async function (log) {
     var qrBtn = q('[data-accion=qr]'); if (!qrBtn) { await cargar('/lista'); qrBtn = q('[data-accion=qr]'); }
     await clic(qrBtn, 'Ver billete QR de Metro', log); await w(900);
+    esperaQue(q('.qr-caja.bloqueado') && !q('.codigo'), 'El QR debería estar oculto hasta activar el billete');
+    esperaQue(/Cerrar/.test(D.activeElement.textContent), 'El foco inicial debería estar en Cerrar (opción segura)');
+    var tir = q('.desliza-tirador'); esperaQue(tir && tir.getAttribute('role') === 'slider', 'Falta el deslizador accesible');
+    function tecla(k) { tir.dispatchEvent(new W.KeyboardEvent('keydown', { key: k, bubbles: true })); }
+    tecla('ArrowRight'); clics++; log.push('Tecla: flecha derecha (deslizar un 25 %)'); await w(300);
+    esperaQue(q('.qr-caja.bloqueado'), 'Se activó sin completar el deslizamiento');
+    tecla('End'); clics++; log.push('Tecla: Fin (deslizar hasta el final)'); await w(400);
+    esperaQue(!q('.qr-caja.bloqueado') && q('#activado'), 'No se activó al completar el deslizamiento');
+    esperaQue(D.activeElement === q('#activado'), 'El foco no pasó al mensaje de activación');
     var svg = q('.qr-caja svg'); esperaQue(svg, 'No se generó el QR');
     var codigo = q('.codigo').textContent; esperaQue(/^MT-\d{5}$/.test(codigo), 'Código de respaldo no válido');
     esperaQue(/no válido en el Metro real/.test(q('#dlg').textContent), 'Falta el aviso de prototipo');
     esperaQue((q('.qr-caja').getAttribute('aria-label') || '').indexOf(codigo) !== -1, 'El QR no tiene descripción accesible con el código');
-    return 'QR generado (' + svg.querySelectorAll('path').length + ' trazados), código ' + codigo + ', aviso de prototipo presente';
+    return 'Oculto hasta activar; un deslizamiento parcial no activa; al completarlo, QR generado (' + svg.querySelectorAll('path').length + ' trazados), código ' + codigo + ', aviso de prototipo presente';
   });
 
   await caso('CU5', 'Cancelar una reserva con confirmación', async function (log) {
