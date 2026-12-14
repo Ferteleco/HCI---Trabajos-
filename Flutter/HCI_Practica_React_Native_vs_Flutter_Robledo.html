@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>React Native vs. Flutter — Práctica HCI</title>
+    <style>
+      :root {
+        --page: #f4f6f5;
+        --card: #ffffff;
+        --ink: #17201d;
+        --muted: #5f6b67;
+        --line: #d7e0dc;
+        --rn: #1f6f8b;
+        --fl: #1b6fb5;
+        --accent: #7fd6c2;
+        font-family: "Segoe UI", system-ui, sans-serif;
+        color: var(--ink);
+        background: var(--page);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        line-height: 1.6;
+      }
+      main {
+        width: min(980px, calc(100% - 2rem));
+        margin: 2rem auto 3rem;
+      }
+      header {
+        padding: 2rem;
+        border-radius: 1.25rem;
+        color: #fff;
+        background: linear-gradient(120deg, var(--rn), var(--fl));
+      }
+      header h1 {
+        margin: 0 0 0.4rem;
+        font-size: 2rem;
+      }
+      header p {
+        margin: 0;
+        opacity: 0.9;
+      }
+      section {
+        margin-top: 1.5rem;
+        padding: 1.5rem 1.75rem;
+        border: 1px solid var(--line);
+        border-radius: 1.1rem;
+        background: var(--card);
+      }
+      h2 {
+        margin: 0 0 0.8rem;
+        font-size: 1.3rem;
+      }
+      .cols {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+      }
+      .tech {
+        padding: 1.1rem 1.2rem;
+        border-radius: 0.9rem;
+        border: 1px solid var(--line);
+      }
+      .tech.rn {
+        border-top: 6px solid var(--rn);
+      }
+      .tech.fl {
+        border-top: 6px solid var(--fl);
+      }
+      .tech h3 {
+        margin: 0 0 0.5rem;
+      }
+      ul {
+        margin: 0.4rem 0 0;
+        padding-left: 1.2rem;
+      }
+      li {
+        margin-bottom: 0.3rem;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.92rem;
+      }
+      th,
+      td {
+        padding: 0.65rem 0.6rem;
+        border-bottom: 1px solid var(--line);
+        text-align: left;
+        vertical-align: top;
+      }
+      th {
+        color: var(--muted);
+        font-size: 0.78rem;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+      }
+      th.rn-h {
+        color: var(--rn);
+      }
+      th.fl-h {
+        color: var(--fl);
+      }
+      .examples {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+      }
+      .reflection {
+        border-left: 5px solid var(--accent);
+      }
+      .muted {
+        color: var(--muted);
+        font-size: 0.85rem;
+      }
+      @media (max-width: 680px) {
+        .cols,
+        .examples {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>React Native vs. Flutter</h1>
+        <p>Práctica de HCI · Comparación de dos tecnologías de desarrollo multiplataforma</p>
+      </header>
+
+      <section>
+        <h2>Qué es cada tecnología</h2>
+        <div class="cols">
+          <div class="tech rn">
+            <h3>React Native</h3>
+            <p>Desarrollado por Meta. Se programa en JavaScript/TypeScript con React y dibuja componentes nativos reales (UIKit en iOS y Views en Android).</p>
+          </div>
+          <div class="tech fl">
+            <h3>Flutter</h3>
+            <p>Desarrollado por Google. Se programa en Dart y dibuja cada píxel con su propio motor gráfico, Impeller, en lugar de usar los componentes de la plataforma.</p>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2>Diferencias principales</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Aspecto</th>
+              <th class="rn-h">React Native</th>
+              <th class="fl-h">Flutter</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Lenguaje</strong></td>
+              <td>JavaScript / TypeScript</td>
+              <td>Dart</td>
+            </tr>
+            <tr>
+              <td><strong>Arquitectura</strong></td>
+              <td>Arquitectura nueva (JSI y Fabric) que sustituye al antiguo puente asíncrono</td>
+              <td>Widgets propios y motor gráfico propio; no hay puente con la plataforma</td>
+            </tr>
+            <tr>
+              <td><strong>Generación de interfaces</strong></td>
+              <td>Árbol de componentes de React que se traduce a vistas nativas</td>
+              <td>Árbol de widgets que se dibuja completo en cada frame</td>
+            </tr>
+            <tr>
+              <td><strong>Rendimiento</strong></td>
+              <td>Muy bueno en interfaces normales; el cálculo pesado en JS puede frenar la app</td>
+              <td>Compilado a código nativo (AOT); animaciones fluidas y muy predecibles</td>
+            </tr>
+            <tr>
+              <td><strong>Consumo de recursos</strong></td>
+              <td>Algo mayor por el motor JavaScript (Hermes) y los puentes</td>
+              <td>Tamaño de la app y memoria algo mayores por llevar su propio motor</td>
+            </tr>
+            <tr>
+              <td><strong>Componentes visuales</strong></td>
+              <td>Se ven como los de cada plataforma (botones de iOS en iPhone, de Android en Android)</td>
+              <td>Mismo aspecto en ambas plataformas; Material y Cupertino son bibliotecas de widgets</td>
+            </tr>
+            <tr>
+              <td><strong>Personalización</strong></td>
+              <td>Estilos con objetos JavaScript; personalizar mucho exige código nativo</td>
+              <td>Control total del píxel; personalizar es natural porque todo es un widget</td>
+            </tr>
+            <tr>
+              <td><strong>Accesibilidad</strong></td>
+              <td>Usa la accesibilidad nativa de cada sistema (VoiceOver, TalkBack)</td>
+              <td>Árbol semántico propio que se conecta con los lectores de pantalla; hay que cuidarlo en widgets personalizados</td>
+            </tr>
+            <tr>
+              <td><strong>Curva de aprendizaje</strong></td>
+              <td>Fácil si ya conoces React o la web; el ecosistema npm es muy amplio</td>
+              <td>Hay que aprender Dart y su modelo de widgets; es un entorno más cerrado y consistente</td>
+            </tr>
+            <tr>
+              <td><strong>Mantenimiento</strong></td>
+              <td>Actualizaciones frecuentes de la librería; dependencias de terceros</td>
+              <td>Un único paquete de herramientas; el mantenimiento lo lleva Google</td>
+            </tr>
+          </tbody>
+        </table>
+        <p class="muted">Las afirmaciones de rendimiento y consumo son generales y dependen de la app concreta.</p>
+      </section>
+
+      <section>
+        <h2>Dos ejemplos reales por tecnología</h2>
+        <div class="examples">
+          <div class="tech rn">
+            <h3>React Native</h3>
+            <ul>
+              <li><strong>Microsoft Teams:</strong> app de videollamadas y chat de Microsoft, disponible en iOS y Android (fuente: reactnative.dev/showcase).</li>
+              <li><strong>Amazon Shopping:</strong> la app de compras de Amazon, disponible en iOS y Android (fuente: reactnative.dev/showcase).</li>
+            </ul>
+          </div>
+          <div class="tech fl">
+            <h3>Flutter</h3>
+            <ul>
+              <li><strong>Google Pay:</strong> la app de pagos de Google, incluida en la lista de apps de Flutter de Google (fuente: flutter.dev/showcase).</li>
+              <li><strong>Toyota:</strong> sistema de infoentretenimiento de los coches Toyota, incluido en el showcase de Flutter (fuente: flutter.dev/showcase).</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="reflection">
+        <h2>Reflexión final: ¿qué elegiría?</h2>
+        <p>
+          Para una app que deba parecerse a cada plataforma, elegiría <strong>React Native</strong>: usa los
+          componentes nativos, así que los botones, los gestos y los lectores de pantalla se comportan como el
+          usuario espera en su móvil. Es coherente con lo que vimos en la práctica del Mobile UX Lab, donde
+          Material Design e iOS tienen convenciones distintas.
+        </p>
+        <p>
+          Si en cambio el objetivo es un diseño propio, idéntico en ambas plataformas y con muchas animaciones,
+          elegiría <strong>Flutter</strong>, porque el control del píxel evita trabajo extra. El precio es que
+          hay que replicar a mano las convenciones de cada plataforma para no romper la familiaridad del usuario.
+        </p>
+        <p class="muted">Duración orientativa: 15 minutos.</p>
+      </section>
+    </main>
+  </body>
+</html>
